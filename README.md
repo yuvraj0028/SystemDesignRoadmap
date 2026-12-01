@@ -70,7 +70,7 @@ solid/<principle>/
 | **CDN** | Edge servers, origin pull/push, caching strategies |
 | **Load Balancers** | L4 vs L7, round-robin, least connections, weighted |
 | **WebSockets** | Full-duplex communication, upgrade handshake |
-| **API Protocols** | REST, gRPC, GraphQL – when to use what |
+| **API Protocols** | REST, gRPC, GraphQL, WebSockets, SSE/streaming – when to use what, idempotency, pagination, versioning |
 
 ### Books
 - "Computer Networking: A Top-Down Approach" – Kurose & Ross
@@ -188,7 +188,7 @@ solid/<principle>/
 | **CQRS & Event Sourcing** | Command-query segregation, event store, replay |
 | **Bloom Filters** | Probabilistic data structures, false positives |
 | **Rate Limiting** | Token bucket, leaky bucket, sliding window |
-| **Monitoring** | Metrics (RED/USE), tracing (Jaeger), logging (ELK) |
+| **Observability** | Metrics/logs/traces, RED/USE signals, OpenTelemetry, SLO/SLI/SLA, distributed tracing for async and AI workflows |
 
 ### Books
 - "Designing Data-Intensive Applications" – Martin Kleppmann **(BIBLE)**
@@ -233,21 +233,22 @@ solid/<principle>/
 
 | Topic | Details |
 |-------|---------|
-| **Vector Databases** | Embeddings, ANN search, HNSW, IVF, cosine similarity – Pinecone, Weaviate, Milvus, Qdrant |
-| **RAG Architecture** | Retrieval-Augmented Generation: chunking, embedding, indexing, retrieval, reranking |
-| **LLM Serving** | Model inference serving (vLLM, TGI, Triton), batching (continuous batching), quantization (GPTQ, AWQ, GGUF), KV-cache |
-| **Prompt Engineering** | System prompts, few-shot, chain-of-thought, structured output, safety guardrails |
-| **Recommendation Systems** | Collaborative filtering, content-based, matrix factorization, two-tower model, feature store |
-| **Search Ranking** | Learning to Rank (LTR), feature engineering, real-time inference |
+| **Vector Databases** | Embeddings, ANN search, HNSW, IVF, cosine similarity – Pinecone, Weaviate, Milvus, Qdrant, pgvector |
+| **RAG Architecture** | Chunking, embedding, indexing, hybrid search (BM25 + vector), reranking, citation grounding, freshness, access control |
+| **LLM Serving & Inference** | vLLM, TGI, TensorRT-LLM, SGLang; continuous batching, paged attention, KV-cache, prefix/prompt caching, quantization (GPTQ, AWQ, GGUF), speculative decoding |
+| **Agentic AI Systems** | Tool/function calling, planning loops (ReAct), agent memory, multi-agent orchestration, human-in-the-loop, sandboxed tool execution, idempotency for side effects |
+| **MCP & Tool Integration** | Model Context Protocol (MCP), tool schemas, auth/permissions, rate limits, retries/timeouts, audit logging for agent actions |
+| **Prompt & Context Engineering** | System prompts, few-shot, chain-of-thought, structured outputs, context window management, prompt templates/versioning, retrieval context assembly |
+| **LLM Evaluation & Observability** | Offline evals, LLM-as-judge, golden datasets, regression tests, tracing (LangSmith/Langfuse/Arize), token/cost/latency metrics, hallucination and groundedness checks |
+| **AI Safety & Guardrails** | Input/output validation, PII redaction, prompt injection/jailbreak defenses, content moderation, policy enforcement, fallback/human escalation |
+| **Recommendation Systems** | Collaborative filtering, content-based, matrix factorization, two-tower model, feature store, real-time reranking |
+| **Search Ranking** | Learning to Rank (LTR), feature engineering, hybrid lexical+semantic retrieval, real-time inference |
 | **Model Training Pipelines** | Data pipeline (ETL, feature engineering), distributed training (FSDP, DeepSpeed), experiment tracking (MLflow, Weights & Biases) |
 | **Feature Store** | Feast, Tecton – online vs offline features, feature serving, point-in-time joins |
-| **Model Registry & Versioning** | MLflow, DVC, model lineage, staging → production promotion |
-| **Model Monitoring** | Data drift, concept drift, prediction monitoring, explainability (SHAP, LIME) |
-| **A/B Testing** | Experimentation framework, statistical significance, MAB (Multi-Armed Bandit) |
-| **GPU Infrastructure** | CUDA, NCCL, GPU memory management, multi-GPU inference, spot instances |
-| **Content Moderation** | NSFW detection, toxicity filtering, image/video moderation using ML models |
-| **Search & Autocomplete** | Trie-based, Elasticsearch suggesters, ML-based ranking |
-| **Personalization** | User embeddings, real-time feature computation, personalization at edge vs server |
+| **Model Registry & Versioning** | MLflow, DVC, model lineage, staging → production promotion, canary/shadow deployments |
+| **Model Monitoring** | Data drift, concept drift, prediction monitoring, explainability (SHAP, LIME), feedback loops |
+| **A/B Testing & Experimentation** | Experimentation framework, statistical significance, MAB (Multi-Armed Bandit), online/offline evaluation |
+| **GPU/AI Infrastructure** | CUDA, NCCL, GPU memory management, multi-GPU inference, spot instances, autoscaling, model routing/AI gateway, cost controls |
 
 ### Books
 - "Designing Machine Learning Systems" – Chip Huyen
@@ -267,16 +268,16 @@ solid/<principle>/
 
 | # | System | Key Concepts |
 |---|--------|--------------|
-| 1 | **Design ChatGPT / LLM Chatbot** | Stateless vs stateful, context window, streaming (SSE), token management, prompt caching, guardrails |
-| 2 | **Design RAG System** | Chunking strategy, embedding model, vector DB, hybrid search (BM25 + vector), reranking, citation |
-| 3 | **Design YouTube Recommendations** | Two-tower retrieval, candidate generation, ranking, re-ranking, exploration vs exploitation |
-| 4 | **Design Netflix Recommendations** | Collaborative filtering, matrix factorization, contextual bandits, A/B testing at scale |
-| 5 | **Design Google Search** | Crawler, inverted index, PageRank, query understanding, ranking signals, BERT for search |
-| 6 | **Design Content Moderation System** | Image/video pipeline, NSFW classifiers, LLM-based text moderation, human-in-the-loop, async queues |
-| 7 | **Design Autocomplete / Typeahead** | Trie, frequency-based ranking, ML-enhanced suggestion, personalization, caching |
-| 8 | **Design Fraud Detection System** | Real-time scoring, feature engineering, ensemble models, rule engine + ML, feature store, stream processing |
-| 9 | **Design E-Commerce Search** | Query understanding, typo tolerance, synonym expansion, faceted search, ranking with CTR features |
-| 10 | **Design Image Search** | CLIP embeddings, multimodal retrieval, vector DB, hybrid with text metadata |
+| 1 | **Design ChatGPT / LLM Chatbot** | Stateless vs stateful, context window, streaming (SSE/WebSockets), token management, prompt/prefix caching, guardrails |
+| 2 | **Design RAG System** | Chunking strategy, embedding model, vector DB, hybrid search (BM25 + vector), reranking, citations, freshness, access control |
+| 3 | **Design an AI Agent Platform** | Tool calling/MCP, planner/executor loop, agent memory, sandboxing, human approval for side effects, retries/idempotency, tracing/evals, cost limits |
+| 4 | **Design LLM Inference API** | Model routing, continuous batching, paged attention, KV-cache, autoscaling GPU workers, multi-tenant isolation, quotas, billing, observability |
+| 5 | **Design YouTube Recommendations** | Two-tower retrieval, candidate generation, ranking, re-ranking, exploration vs exploitation |
+| 6 | **Design Netflix Recommendations** | Collaborative filtering, matrix factorization, contextual bandits, A/B testing at scale |
+| 7 | **Design Google Search** | Crawler, inverted index, PageRank, query understanding, ranking signals, semantic retrieval/reranking |
+| 8 | **Design Content Moderation System** | Image/video pipeline, NSFW classifiers, LLM-based text moderation, human-in-the-loop, async queues, appeals/audit trail |
+| 9 | **Design Fraud Detection System** | Real-time scoring, feature engineering, ensemble models, rule engine + ML, feature store, stream processing |
+| 10 | **Design E-Commerce / Multimodal Search** | Query understanding, typo tolerance, synonym expansion, faceted search, semantic/vector retrieval, ranking with CTR features |
 
 ### YouTube for AI Case Studies
 - [Chip Huyen – Real-World ML System Design](https://www.youtube.com/watch?v=06oXU9cA6Tc)
@@ -297,13 +298,13 @@ solid/<principle>/
 | 3 | **Chat System** | WebSockets, presence, message ordering, history |
 | 4 | **Unique ID Generator** | Snowflake, UUID, database-backed sequences |
 | 5 | **Distributed Cache** | Consistent hashing, replication, eviction |
-| 6 | **Distributed Queue** | Kafka vs RabbitMQ, partitions, consumer groups |
-| 7 | **Distributed File System** | HDFS, Google File System concepts |
-| 8 | **Distributed Search** | Elasticsearch, inverted indexes, sharding |
-| 9 | **Notification System** | Push, pull, WebSocket, SMS, email, 3rd-party integrations |
-| 10 | **Payment System** | Idempotency, 2PC, reconciliation, ledger |
-| 11 | **Distributed Lock** | ZooKeeper, Redis Redlock, etcd |
-| 12 | **Metrics & Monitoring** | Prometheus, Grafana, data model, scrape vs push |
+| 6 | **Distributed Queue / Event Streaming** | Kafka vs RabbitMQ, partitions, consumer groups, exactly-once/idempotent consumers, outbox pattern |
+| 7 | **Distributed File / Object Storage** | HDFS/GFS concepts, S3-style object storage, chunking, multipart upload, durability/replication |
+| 8 | **Distributed Search** | Elasticsearch, inverted indexes, sharding, lexical + vector/hybrid search |
+| 9 | **Notification System** | Push, pull, WebSocket/SSE, SMS, email, 3rd-party integrations, dedupe/retries |
+| 10 | **Payment System** | Idempotency, 2PC, reconciliation, ledger, saga/outbox for downstream consistency |
+| 11 | **Distributed Lock / Coordination** | ZooKeeper, Redis Redlock, etcd, leases/fencing tokens |
+| 12 | **Observability Platform** | Metrics/logs/traces (Prometheus, Grafana, OpenTelemetry), SLO/SLI, alerting, tracing for async/AI workflows |
 
 ### YouTube
 - [System Design Building Block Playlist](https://www.youtube.com/playlist?list=PLMCXHnjXnTnvo6alSjVkgxV-VH6EPyvoX)
@@ -400,10 +401,11 @@ solid/<principle>/
 ### Core System Design (Start Here)
 | # | Book | Author | Why |
 |---|------|--------|-----|
-| 1 | **Designing Data-Intensive Applications** | Martin Kleppmann | **The Bible.** Read cover-to-cover. |
+| 1 | **Designing Data-Intensive Applications** | Martin Kleppmann | **The Bible.** Read cover-to-cover. 2nd ed. (Kleppmann & Riccomini) covers modern cloud/AI-era data systems. |
 | 2 | **System Design Interview – Vol 1 & 2** | Alex Xu | Practical interview walkthroughs |
-| 3 | **The System Design Primer** (GitHub) | Donne Martin | Free high-level primer |
-| 4 | **Grokking the System Design Interview** | DesignGurus | Structured course format |
+| 3 | **Machine Learning System Design Interview** | Ali Aminian, Alex Xu | ML/AI system design interview patterns |
+| 4 | **The System Design Primer** (GitHub) | Donne Martin | Free high-level primer |
+| 5 | **Grokking the System Design Interview** | DesignGurus | Structured course format |
 
 ### Distributed Systems
 | # | Book | Author |
@@ -500,7 +502,7 @@ solid/<principle>/
 | 5–6 | Distributed Systems (DDIA ch 9–12) + Consensus (Raft) |
 | 7–8 | 5 More Case Studies (Twitter, Uber, WhatsApp, Instagram, Dropbox) |
 | 9–10 | Microservices Patterns + Circuit Breaker, Saga, CQRS |
-| 11–12 | Mock interviews (Pramp) + LeetCode system design discussions |
+| 11–12 | AI/ML System Design Basics | RAG, vector DBs, LLM serving basics, evals/guardrails, 2 AI case studies + mocks |
 
 ## AI/ML Books (in addition to §12)
 
@@ -508,21 +510,21 @@ solid/<principle>/
 |---|------|--------|
 | 1 | **Designing Machine Learning Systems** | Chip Huyen |
 | 2 | **Machine Learning Engineering** | Andriy Burkov |
-| 3 | **Building LLM Apps** | Valentina Alto |
-| 4 | **AI Engineering** | Chip Huyen |
+| 3 | **AI Engineering** | Chip Huyen |
+| 4 | **Building LLMs for Production** | Louis-François Bouchard, Louie Peters |
 | 5 | **Recommendation Systems: The Textbook** | Charu Aggarwal |
 
 ## AI/ML YouTube Channels (in addition to §13)
 
 | Channel | Link | Best For |
 |---------|------|----------|
-| **Chip Huyen** | [ML System Design](https://www.youtube.com/watch?v=06oXU9cA6Tc) | Real-world ML systems |
-| **Stanford CS 329S** | [ML System Design](https://www.youtube.com/playlist?list=PLoROMvodv4rMpCO6h4n1lwI_W4zJ3QN1o) | Academic ML system design |
-| **Umar Jamil** | [AI Engineering](https://www.youtube.com/@umarjamilai) | RAG, LLMs, hands-on |
+| **Chip Huyen** | [YouTube](https://www.youtube.com/@chiphuyen) | Real-world ML/AI systems, evaluation, platform thinking |
+| **Stanford CS 329S** | [ML System Design](https://www.youtube.com/playlist?list=PLoROMvodv4rMpCO6h4n1lwI_W4zJ3QN1o) | Academic ML system design foundations |
+| **Umar Jamil** | [AI Engineering](https://www.youtube.com/@umarjamilai) | RAG, LLMs, hands-on implementations |
 | **Andrej Karpathy** | [Neural Networks](https://www.youtube.com/@AndrejKarpathy) | Deep fundamentals of AI/LLMs |
-| **AI Engineering** | [AI Engineering](https://www.youtube.com/@aiengineeringyt) | LLM ops, RAG, agents |
-| **Sam Witteveen** | [NLP with Deep Learning](https://www.youtube.com/@samwitteveenai) | LLM fine-tuning, RAG |
-| **Eugene Yan** | [Blog](https://eugeneyan.com/writing/) | ML systems at scale |
+| **AI Engineer** | [YouTube](https://www.youtube.com/@aiDotEngineer) | Production AI engineering talks, agents, evals, infra |
+| **Sam Witteveen** | [YouTube](https://www.youtube.com/@samwitteveenai) | LLM apps, agents, RAG, model workflows |
+| **Eugene Yan** | [Blog](https://eugeneyan.com/writing/) | ML/LLM systems at scale, recsys, evaluation |
 | **MLOps.community** | [YouTube](https://www.youtube.com/c/MLOpscommunity) | MLOps, deployment, monitoring |
 
 ## Advanced (3–6 Months)
@@ -533,8 +535,8 @@ solid/<principle>/
 | Designing Machine Learning Systems (Huyen) | Master ML system design end-to-end |
 | All 15+ Classic Case Studies + 10 AI Case Studies | Draw from memory, explain trade-offs |
 | Pramp / Exponent mocks | 10+ mock interviews |
-| Real project at work | Apply patterns (circuit breaker, caching, sharding, RAG, feature store) |
-| Contribute to OSS (Kafka, Redis, vLLM, etc.) | Deeper understanding of internals |
+| Real project at work | Apply patterns (circuit breaker, caching, sharding, RAG, feature store, agent workflows) |
+| Contribute to OSS (Kafka, Redis, vLLM, LangGraph, etc.) | Deeper understanding of internals |
 
 ---
 
