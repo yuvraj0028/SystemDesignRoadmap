@@ -1,0 +1,5 @@
+Behaviourial: Chain of responsibility, State, Command, Observer, Strategy
+
+structural: adapter, bridge, composite, decorator, facade
+
+Creational: abstract factory and abstract factory method, builder, singleton
